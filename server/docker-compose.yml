@@ -1,0 +1,105 @@
+services:
+  postgres:
+    container_name: postgres
+    image: postgres:18.0 # Lưu ý: Postgres 18 chưa ra mắt, nên dùng 15 hoặc 16
+    environment:
+      - POSTGRES_USER
+      - POSTGRES_PASSWORD
+      - POSTGRES_DB
+      - PGDATA
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data # Nên thêm /data vào cuối
+      - ./upload_data/init.sql:/docker-entrypoint-initdb.d/init.sql
+    networks:
+      - vbpl_net
+
+  pgadmin:
+    container_name: pgadmin_ui
+    image: dpage/pgadmin4
+    environment:
+      - PGADMIN_DEFAULT_EMAIL
+      - PGADMIN_DEFAULT_PASSWORD
+    ports:
+      - "5050:80"
+    depends_on:
+      - postgres
+    networks:
+      - vbpl_net
+
+  neo4j:
+    image: neo4j:2025.10.1
+    container_name: neo4j-apoc
+    ports:
+      - "7474:7474"
+      - "7687:7687"
+    environment:
+      - NEO4J_AUTH
+      - NEO4J_PLUGINS=["apoc"]
+      - NEO4J_dbms_memory_heap_initial__size=512m
+      - NEO4J_dbms_memory_heap_max__size=1G
+      - NEO4J_dbms_security_procedures_unrestricted=apoc.*
+    volumes:
+      - ./compoment/neo4j/data:/data
+      - ./compoment/neo4j/logs:/logs
+      - ./compoment/neo4j/conf:/conf
+      - ./compoment/neo4j/import:/import
+    networks:
+      - vbpl_net
+
+  qdrant:
+    image: qdrant/qdrant:latest
+    container_name: qdrant
+    ports:
+      - "6333:6333" # REST API
+      - "6334:6334" # gRPC
+    volumes:
+      - ./qdrant_data:/qdrant/storage
+    environment:
+      QDRANT__SERVICE__GRPC_PORT: 6334
+      QDRANT__SERVICE__HTTP_PORT: 6333
+      QDRANT__STORAGE__ON_DISK_PAYLOAD: "true"
+    ulimits:
+      nofile:
+        soft: 65536
+        hard: 65536
+    networks:
+      - vbpl_net
+
+  server-vbpl:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: ukielz/legal_server:0.1
+    ports:
+      - "8001:8001"
+    environment:
+      - PGADMIN_DEFAULT_EMAIL
+      - PGADMIN_DEFAULT_PASSWORD
+      - NEO4J_USER
+      - NEO4J_PASSWORD
+      - NEO4J_URI
+      - NEO4J_AUTH
+      - QDRANT_URL
+      - QDRANT_API_KEY
+      - QDRANT__SERVICE__HTTP_PORT
+      - COLLECTION_NAME
+      - POSTGRES_USER
+      - POSTGRES_PASSWORD
+      - POSTGRES_DB
+      - DATABASE_URL
+    depends_on:
+      - postgres
+      - pgadmin
+      - neo4j
+      - qdrant
+    networks:
+      - vbpl_net
+
+volumes:
+  postgres_data:
+
+networks:
+  vbpl_net:
+    driver: bridge

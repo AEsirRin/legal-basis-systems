@@ -1,0 +1,26 @@
+# Ignore folders
+.venv/
+.pytest_cache/
+.vscode/
+text/
+temp/
+json/
+doc/
+src/test/
+*.whl
+*.pt
+*.pth
+__pycache__/
+*.MD
+.git/
+.vscode/
+.idea/
+*.puml
+*.tar
+
+compoment/
+temp/
+test/
+upload_data/
+qdrant_data/
+*.zip

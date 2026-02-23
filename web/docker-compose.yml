@@ -1,0 +1,11 @@
+version: '3'
+
+services:
+  legal-search-fe:
+    build: .
+    container_name: legal_web
+    ports:
+      - "3002:80"
+    volumes:
+      - ./env-config.js:/usr/share/nginx/html/env-config.js
+    restart: always

@@ -1,0 +1,16 @@
+numpy
+python-dotenv
+tqdm
+torch
+transformers
+
+qdrant-client
+neo4j
+sqlalchemy
+psycopg2-binary
+
+fastapi
+uvicorn
+pydantic
+
+sentencepiece

@@ -1,0 +1,4 @@
+window._env_ = {
+  VITE_BASE_URL: "", 
+  VITE_OCR_URL: ""
+};

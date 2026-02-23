@@ -1,0 +1,28 @@
+# Ignore all files ending with .log
+*.log
+
+# Bỏ toàn bộ môi trường ảo Python
+.venv/
+.vscode
+
+# Ignore a specific directory
+import/
+data/
+server/temp
+__pycache__/
+hf_models/
+server/dataset/
+server/compoment
+server/qdrant_data/
+uml/
+# Ignore a specific file
+
+.env
+*.zip
+server/qdrant_data/
+.env_dev
+.env_pro
+env-config.js
+
+
+init
